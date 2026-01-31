@@ -11,11 +11,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DeleteConfirmationDialog } from "@/components/ui/DeleteConfirmationDialog";
 import { useQueryClient } from "@tanstack/react-query";
 
+interface RawMaterial {
+  id: string;
+  name: string;
+  stockKg: number;
+  minStockKg: number;
+  avgCostPerKg: number;
+  statusActive: boolean;
+}
+
 export default function RawMaterialsPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [editingMaterial, setEditingMaterial] = useState<any>(null);
+  const [editingMaterial, setEditingMaterial] = useState<RawMaterial | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -42,14 +51,14 @@ export default function RawMaterialsPage() {
         const errorData = await res.json();
         setDeleteError(errorData.error || "فشل الحذف. قد تكون الخامة مرتبطة بعمليات إنتاج أو فواتير شراء.");
       }
-    } catch (err) {
+    } catch {
       setDeleteError("حدث خطأ في الاتصال بالخادم");
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const filteredMaterials = materials?.filter((m: any) => 
+  const filteredMaterials = (materials as RawMaterial[] | undefined)?.filter((m) => 
     m.name.includes(search)
   ) || [];
 
@@ -107,7 +116,7 @@ export default function RawMaterialsPage() {
           <div className="text-center py-10 text-muted-foreground">جاري التحميل...</div>
       ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredMaterials.map((material: any) => (
+              {filteredMaterials.map((material) => (
                   <RawMaterialCard 
                      key={material.id} 
                      material={material} 

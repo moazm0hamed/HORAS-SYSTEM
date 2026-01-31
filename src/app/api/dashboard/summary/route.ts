@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getFactoryId, errorResponse } from "@/lib/api-utils";
 import { startOfMonth, endOfMonth } from "date-fns";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const factoryId = getFactoryId();
     const now = new Date();

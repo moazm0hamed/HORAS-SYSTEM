@@ -40,13 +40,21 @@ export default function CreateSalePage() {
   const finalTotal = itemsTotal - Number(discountTotal);
   const remaining = finalTotal - Number(paid);
 
-  const onSubmit = async (data: any) => {
+  interface FormValues {
+    customerId: string;
+    date: string;
+    items: { productId: string; qtyBags: number; pricePerBag: number; discount: number }[];
+    paid: number;
+    discountTotal: number;
+  }
+
+  const onSubmit = async (data: FormValues) => {
      const res = await fetch("/api/sales", {
          method: "POST",
          headers: { "Content-Type": "application/json" },
          body: JSON.stringify({
             ...data,
-            items: data.items.map((i: any) => ({
+            items: data.items.map((i) => ({
                 ...i,
                 qtyBags: Number(i.qtyBags),
                 pricePerBag: Number(i.pricePerBag),
@@ -77,7 +85,7 @@ export default function CreateSalePage() {
                      <label className="text-sm font-medium">العميل</label>
                      <select {...register("customerId", { required: true })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                          <option value="">اختر عميل...</option>
-                         {customers?.map((c: any) => (
+                         {customers?.map((c: { id: string, name: string }) => (
                              <option key={c.id} value={c.id}>{c.name}</option>
                          ))}
                      </select>
@@ -105,7 +113,7 @@ export default function CreateSalePage() {
                                 {...register(`items.${index}.productId`, { 
                                     required: true,
                                     onChange: (e) => {
-                                        const prod = products?.find((p: any) => p.id === e.target.value);
+                                        const prod = products?.find((p: { id: string, sellPricePerBag: number }) => p.id === e.target.value);
                                         if (prod) {
                                             setValue(`items.${index}.pricePerBag`, prod.sellPricePerBag);
                                         }
@@ -114,7 +122,7 @@ export default function CreateSalePage() {
                                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                               >
                                   <option value="">اختر منتج...</option>
-                                  {products?.map((p: any) => (
+                                  {products?.map((p: { id: string, name: string, stockBags: number }) => (
                                       <option key={p.id} value={p.id}>{p.name} (متاح: {p.stockBags})</option>
                                   ))}
                               </select>

@@ -12,7 +12,7 @@ const productSchema = z.object({
   stockBags: z.number().int().optional(), 
 });
 
-export async function GET(_request: Request) {
+export async function GET() {
 
   try {
     const factoryId = getFactoryId();

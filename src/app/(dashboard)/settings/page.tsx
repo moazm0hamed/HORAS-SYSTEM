@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,6 @@ const passwordSchema = z.object({
 });
 
 export default function SettingsPage() {
-  const queryClient = useQueryClient();
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
@@ -32,7 +31,7 @@ export default function SettingsPage() {
     resolver: zodResolver(passwordSchema)
   });
 
-  const onSubmitPassword = async (data: any) => {
+  const onSubmitPassword = async (data: Record<string, string>) => {
       setSuccess("");
       setError("");
       // API call to change password - I need to implement this API

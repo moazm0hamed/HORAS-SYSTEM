@@ -1,9 +1,9 @@
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT, jwtVerify, JWTPayload } from "jose";
 import { compare, hash } from "bcryptjs";
 
 const SECRET_KEY = new TextEncoder().encode(process.env.JWT_SECRET || "default-secret-key-must-change");
 
-export async function signToken(payload: any, expiration: string = "24h") {
+export async function signToken(payload: JWTPayload, expiration: string = "24h") {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -15,7 +15,7 @@ export async function verifyToken(token: string) {
   try {
     const { payload } = await jwtVerify(token, SECRET_KEY);
     return payload;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

@@ -15,7 +15,7 @@ export default function CreatePurchasePage() {
   const { data: suppliers } = useQuery({ queryKey: ["suppliers"], queryFn: () => fetch("/api/suppliers").then(r => r.json()) });
   const { data: rawMaterials } = useQuery({ queryKey: ["raw-materials"], queryFn: () => fetch("/api/raw-materials").then(r => r.json()) });
 
-  const { register, control, handleSubmit, watch, setValue } = useForm({
+  const { register, control, handleSubmit, watch } = useForm({
     defaultValues: {
       supplierId: "",
       date: new Date().toISOString().split('T')[0],
@@ -40,13 +40,21 @@ export default function CreatePurchasePage() {
   const finalTotal = itemsTotal - Number(discountTotal);
   const remaining = finalTotal - Number(paid);
 
-  const onSubmit = async (data: any) => {
+  interface FormValues {
+    supplierId: string;
+    date: string;
+    items: { rawMaterialId: string; qtyKg: number; pricePerKg: number; discount: number }[];
+    paid: number;
+    discountTotal: number;
+  }
+
+  const onSubmit = async (data: FormValues) => {
      const res = await fetch("/api/purchases", {
          method: "POST",
          headers: { "Content-Type": "application/json" },
          body: JSON.stringify({
             ...data,
-            items: data.items.map((i: any) => ({
+            items: data.items.map((i) => ({
                 ...i,
                 qtyKg: Number(i.qtyKg),
                 pricePerKg: Number(i.pricePerKg),
@@ -77,7 +85,7 @@ export default function CreatePurchasePage() {
                      <label className="text-sm font-medium">المورد</label>
                      <select {...register("supplierId", { required: true })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                          <option value="">اختر مورد...</option>
-                         {suppliers?.map((s: any) => (
+                         {suppliers?.map((s: { id: string; name: string }) => (
                              <option key={s.id} value={s.id}>{s.name}</option>
                          ))}
                      </select>
@@ -106,7 +114,7 @@ export default function CreatePurchasePage() {
                                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                               >
                                   <option value="">اختر خامة...</option>
-                                  {rawMaterials?.map((m: any) => (
+                                  {rawMaterials?.map((m: { id: string; name: string; stockKg: number }) => (
                                       <option key={m.id} value={m.id}>{m.name} (رصيد: {m.stockKg} kg)</option>
                                   ))}
                               </select>

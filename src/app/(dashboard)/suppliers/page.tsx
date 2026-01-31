@@ -58,7 +58,7 @@ export default function SuppliersPage() {
         const errorData = await res.json();
         setDeleteError(errorData.error || "فشل الحذف. قد يكون المورد مرتبطاً بفواتير شراء.");
       }
-    } catch (err) {
+    } catch {
       setDeleteError("حدث خطأ في الاتصال بالخادم");
     } finally {
       setIsDeleting(false);

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getFactoryId, errorResponse } from "@/lib/api-utils";
 import { z } from "zod";
@@ -67,8 +68,8 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
         where: { id: params.id, factoryId }
       });
       return NextResponse.json({ success: true, deleted: true });
-    } catch (error: any) {
-      if (error.code === 'P2003') {
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
         // If it has relations, just deactivate it
         await prisma.supplier.update({
           where: { id: params.id, factoryId },

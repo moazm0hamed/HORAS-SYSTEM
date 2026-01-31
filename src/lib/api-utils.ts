@@ -9,9 +9,10 @@ export function getFactoryId() {
   return factoryId;
 }
 
-export function errorResponse(error: any, status = 500) {
+export function errorResponse(error: unknown, status = 500) {
+  const message = error instanceof Error ? error.message : "Internal Server Error";
   return NextResponse.json(
-    { error: error?.message || "Internal Server Error" },
+    { error: message },
     { status }
   );
 }
