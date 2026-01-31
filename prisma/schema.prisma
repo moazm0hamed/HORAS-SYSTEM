@@ -1,0 +1,287 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Factory {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  users     User[]
+  customers Customer[]
+  suppliers Supplier[]
+  products  Product[]
+  rawMaterials RawMaterial[]
+  sales     Sale[]
+  purchases Purchase[]
+  productions ProductionBatch[]
+  customerReturns CustomerReturn[]
+
+  payments Payment[]
+  expenses Expense[]
+  notifications Notification[]
+  auditLogs AuditLog[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  factoryId    String
+  factory      Factory  @relation(fields: [factoryId], references: [id])
+  name         String
+  username     String   
+  passwordHash String
+  role         Role     @default(ADMIN)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@unique([factoryId, username])
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model Customer {
+  id           String   @id @default(uuid())
+  factoryId    String
+  factory      Factory  @relation(fields: [factoryId], references: [id])
+  name         String
+  phone        String?
+  address      String?
+  notes        String?
+  statusActive Boolean  @default(true)
+  sales        Sale[]
+  payments     Payment[]
+  returns      CustomerReturn[]
+  createdAt    DateTime @default(now())
+
+}
+
+model Supplier {
+  id           String   @id @default(uuid())
+  factoryId    String
+  factory      Factory  @relation(fields: [factoryId], references: [id])
+  name         String
+  phone        String?
+  address      String?
+  notes        String?
+  statusActive Boolean  @default(true)
+  purchases    Purchase[]
+  payments     Payment[]
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id              String   @id @default(uuid())
+  factoryId       String
+  factory         Factory  @relation(fields: [factoryId], references: [id])
+  name            String
+  bagWeightKg     Float    
+  sellPricePerBag Float
+  costPerBag      Float    @default(0) 
+  minStockBags    Int      @default(0)
+  stockBags       Int      @default(0)
+  statusActive    Boolean  @default(true)
+  saleItems       SaleItem[]
+  productionBatches ProductionBatch[] // Relation to trace production
+  returns         CustomerReturn[]
+
+  
+  createdAt       DateTime @default(now())
+}
+
+model RawMaterial {
+  id              String   @id @default(uuid())
+  factoryId       String
+  factory         Factory  @relation(fields: [factoryId], references: [id])
+  name            String
+  stockKg         Float    @default(0)
+  minStockKg      Float    @default(0)
+  avgCostPerKg    Float    @default(0)
+  statusActive    Boolean  @default(true)
+  purchaseItems   PurchaseItem[]
+  productionBatches ProductionBatch[]
+
+  createdAt       DateTime @default(now())
+}
+
+model Sale {
+  id            String   @id @default(uuid())
+  factoryId     String
+  factory       Factory  @relation(fields: [factoryId], references: [id])
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id])
+  date          DateTime @default(now())
+  total         Float
+  discountTotal Float    @default(0)
+  paid          Float    @default(0) 
+  remaining     Float              
+  status        PaymentStatus @default(DUE)
+  items         SaleItem[]
+
+  createdAt     DateTime @default(now())
+}
+
+enum PaymentStatus {
+  PAID
+  PARTIAL
+  DUE
+  CREDIT
+}
+
+model SaleItem {
+  id          String   @id @default(uuid())
+  saleId      String
+  sale        Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  qtyBags     Int
+  pricePerBag Float
+  discount    Float    @default(0)
+  lineTotal   Float
+}
+
+model Purchase {
+  id            String   @id @default(uuid())
+  factoryId     String
+  factory       Factory  @relation(fields: [factoryId], references: [id])
+  supplierId    String
+  supplier      Supplier @relation(fields: [supplierId], references: [id])
+  date          DateTime @default(now())
+  total         Float
+  discountTotal Float    @default(0)
+  paid          Float    @default(0)
+  remaining     Float
+  status        PaymentStatus @default(DUE)
+  items         PurchaseItem[]
+
+  createdAt     DateTime @default(now())
+}
+
+model PurchaseItem {
+  id            String      @id @default(uuid())
+  purchaseId    String
+  purchase      Purchase    @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  rawMaterialId String
+  rawMaterial   RawMaterial @relation(fields: [rawMaterialId], references: [id])
+  qtyKg         Float
+  pricePerKg    Float
+  discount      Float       @default(0)
+  lineTotal     Float
+}
+
+model ProductionBatch {
+  id             String      @id @default(uuid())
+  factoryId      String
+  factory        Factory     @relation(fields: [factoryId], references: [id])
+  shift          Shift
+  operatorName   String
+  assistantName  String
+  spoolWeightKg  Float 
+  
+  productId      String
+  product        Product     @relation(fields: [productId], references: [id])
+  
+  rawMaterialId  String
+  rawMaterial    RawMaterial @relation(fields: [rawMaterialId], references: [id]) // Main material used
+
+  producedBags   Int
+  consumedKg     Float       
+  wasteKg        Float       @default(0)
+  
+  date           DateTime    @default(now())
+  createdAt      DateTime    @default(now())
+}
+
+model CustomerReturn {
+  id           String   @id @default(uuid())
+  factoryId    String
+  factory      Factory  @relation(fields: [factoryId], references: [id])
+  
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id])
+  
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id])
+  
+  qtyBags      Int
+  reason       String?
+  date         DateTime @default(now())
+  createdAt    DateTime @default(now())
+}
+
+
+enum Shift {
+  DAY
+  NIGHT
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  factoryId   String
+  factory     Factory  @relation(fields: [factoryId], references: [id])
+  type        PaymentType
+  
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  
+  supplierId  String?
+  supplier    Supplier? @relation(fields: [supplierId], references: [id])
+
+  method      PaymentMethod
+  amount      Float
+  date        DateTime @default(now())
+  note        String?
+
+  createdAt   DateTime @default(now())
+}
+
+enum PaymentType {
+  FROM_CUSTOMER
+  TO_SUPPLIER
+}
+
+enum PaymentMethod {
+  CASH
+  VODAFONE_CASH
+  BANK
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  factoryId   String
+  factory     Factory  @relation(fields: [factoryId], references: [id])
+  category    String
+  amount      Float
+  date        DateTime @default(now())
+  description String?
+
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  factoryId   String
+  factory     Factory  @relation(fields: [factoryId], references: [id])
+  type        String 
+  message     String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  factoryId   String
+  factory     Factory  @relation(fields: [factoryId], references: [id])
+  action      String   
+  entity      String   
+  entityId    String
+  details     String?  
+  userId      String?
+  createdAt   DateTime @default(now())
+}

@@ -1,0 +1,31 @@
+import {
+  LayoutDashboard,
+  Users,
+  Truck,
+  Package,
+  Layers,
+  ShoppingCart,
+  ShoppingBag,
+  Factory,
+  RotateCcw,
+  Banknote,
+  Receipt,
+  FileText,
+  Settings,
+} from "lucide-react";
+
+export const navItems = [
+  { title: "لوحة التحكم", href: "/dashboard", icon: LayoutDashboard },
+  { title: "العملاء", href: "/customers", icon: Users },
+  { title: "الموردين", href: "/suppliers", icon: Truck },
+  { title: "المنتجات", href: "/products", icon: Package },
+  { title: "المواد الخام", href: "/raw-materials", icon: Layers },
+  { title: "المبيعات", href: "/sales", icon: ShoppingCart },
+  { title: "المشتريات", href: "/purchases", icon: ShoppingBag },
+  { title: "الإنتاج", href: "/production", icon: Factory },
+  { title: "مرتجعات العملاء", href: "/returns", icon: RotateCcw },
+  { title: "المدفوعات", href: "/payments", icon: Banknote },
+  { title: "المصروفات", href: "/expenses", icon: Receipt },
+  { title: "التقارير", href: "/reports", icon: FileText },
+  { title: "الإعدادات", href: "/settings", icon: Settings },
+];
